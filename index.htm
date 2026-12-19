@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ladder To-Do</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/card.css" />
+    <link rel="stylesheet" href="css/tour.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h1>🪜 Ladder To-Do</h1>
+      <p class="date" id="today"></p>
+
+      <form id="taskForm" class="task-form">
+        <input
+          id="taskInput"
+          type="text"
+          placeholder="Add a task..."
+          maxlength="60"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" title="Add task">+</button>
+      </form>
+
+      <ul id="taskList" class="task-list"></ul>
+      <p id="emptyHint" class="hint">
+        No tasks yet. Add a few to build today's ladder.
+      </p>
+
+      <label class="reward-label" for="rewardInput">🎁 Today's reward</label>
+      <input
+        id="rewardInput"
+        type="text"
+        placeholder="e.g. Ice cream, movie night"
+        maxlength="60"
+      />
+
+      <div class="actions">
+        <button id="shuffleBtn" type="button">🎲 Shuffle board</button>
+        <button id="artBtn" type="button">🏎️ New cars</button>
+        <button id="resetBtn" type="button" class="danger">↺ New day</button>
+      </div>
+      <p class="credit">
+        Car photos:
+        <a
+          href="https://commons.wikimedia.org/wiki/Category:Hot_Wheels"
+          target="_blank"
+          rel="noopener"
+          >Wikimedia Commons</a
+        >
+        contributors (CC licences, hover a card for credit).
+      </p>
+      <p class="signature">
+        Built with 🏎️ by
+        <a
+          href="https://github.com/import-jerryindia"
+          target="_blank"
+          rel="noopener"
+          >Aniket Koli</a
+        >
+      </p>
+    </aside>
+
+    <main class="game">
+      <header class="game-header">
+        <div class="progress">
+          <span id="progressText">0 / 0 steps</span>
+          <div class="bar"><div id="progressFill" class="fill"></div></div>
+          <button id="soundBtn" class="sound-btn" type="button">🔊</button>
+          <button
+            id="tourBtn"
+            class="sound-btn"
+            type="button"
+            title="Show me around"
+          >
+            ❔
+          </button>
+        </div>
+      </header>
+
+      <section id="boardWrap" class="board-wrap">
+        <div id="board" class="board"></div>
+        <svg id="ladders" class="ladders"></svg>
+        <svg id="snakes" class="ladders snakes"></svg>
+        <div id="token" class="token" title="You">
+          <span id="car" class="car"><span class="car-body">🏎️</span></span>
+        </div>
+      </section>
+    </main>
+
+    <div id="rewardModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="trophy">🏆</div>
+        <h2>All tasks done!</h2>
+        <p>You earned: <strong id="rewardText"></strong></p>
+        <button id="closeModal" type="button">Claim it 🎉</button>
+      </div>
+    </div>
+    <div id="confetti" class="confetti"></div>
+
+    <!-- Trading card: front shows the task like a collectible card, back is the edit form. -->
+    <div id="cardModal" class="modal hidden">
+      <div class="card-stage">
+        <div id="tradingCard" class="tcard">
+          <div
+            id="tcFront"
+            class="tcard-face tcard-front"
+            title="Click to flip and edit"
+          >
+            <div class="tc-top">
+              <span id="tcSquare" class="tc-square"></span>
+              <span id="tcStatus" class="tc-status"></span>
+            </div>
+            <div id="tcImage" class="tc-image"></div>
+            <div id="tcName" class="tc-name"></div>
+            <div class="tc-stats">
+              <div><span>Date</span><b id="tcStatDate"></b></div>
+              <div><span>Time ⏰</span><b id="tcStatTime"></b></div>
+              <div><span>Square</span><b id="tcStatSquare"></b></div>
+              <div><span>Ladder</span><b id="tcStatLadder"></b></div>
+            </div>
+            <p id="tcDesc" class="tc-desc"></p>
+            <p class="tc-hint">Click card to edit ↻</p>
+          </div>
+          <form id="tcForm" class="tcard-face tcard-back">
+            <h3>Task details</h3>
+            <label
+              >Title<input
+                id="tcTitleInput"
+                type="text"
+                maxlength="60"
+                required
+            /></label>
+            <label class="grow"
+              >Description<textarea
+                id="tcDescInput"
+                rows="4"
+                maxlength="300"
+                placeholder="Notes, links, sub-steps..."
+              ></textarea>
+            </label>
+            <div class="tc-row">
+              <label>Date<input id="tcDateInput" type="date" /></label>
+              <label>Time ⏰<input id="tcTimeInput" type="time" /></label>
+            </div>
+            <p class="tc-hint">
+              A honk alert fires at this time while the page is open. Clear the
+              time to remove it.
+            </p>
+            <div class="tc-row">
+              <button id="tcBack" type="button">↻ Back</button>
+              <button type="submit" class="primary">Save</button>
+            </div>
+          </form>
+        </div>
+        <div class="card-actions">
+          <button id="tcToggleDone" type="button"></button>
+          <button id="tcHonk" type="button">📯 Test honk</button>
+          <button id="tcClose" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+
+    <div id="tour" class="tour hidden">
+      <div id="tourSpot" class="tour-spot"></div>
+      <div
+        id="tourTip"
+        class="tour-tip"
+        role="dialog"
+        aria-live="polite"
+        aria-labelledby="tourTitle"
+      >
+        <span id="tourCount" class="tour-count"></span>
+        <h3 id="tourTitle"></h3>
+        <p id="tourText"></p>
+        <div class="tour-nav">
+          <button id="tourSkip" type="button">Skip tour</button>
+          <span class="spacer"></span>
+          <button id="tourBack" type="button">← Back</button>
+          <button id="tourNext" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classic scripts (not ES modules) so the page works when opened straight from disk
+         (file://). They share one global scope and must load in this order; main.js starts the app. -->
+    <script src="js/state.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/car.js"></script>
+    <script src="js/snakes.js"></script>
+    <script src="js/reward.js"></script>
+    <script src="js/card.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/tour.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

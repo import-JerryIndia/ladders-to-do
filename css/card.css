@@ -1,0 +1,190 @@
+/* Task alarms, the WWF-style trading card, and alert toasts. */
+
+/* ---------- Task alarms on the board / list ---------- */
+.cell.task { cursor: pointer; }
+.cell.task:hover { filter: brightness(1.15); }
+.cell .alarm {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: .7rem;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9));
+}
+.cell.overdue { box-shadow: 0 0 0 3px #ef4444 inset; animation: overdue-pulse 1.2s ease-in-out infinite; }
+@keyframes overdue-pulse { 50% { box-shadow: 0 0 0 3px #ef4444 inset, 0 0 14px rgba(239, 68, 68, .9); } }
+.cell.ringing { animation: ring .12s linear 30 alternate; }
+@keyframes ring { from { transform: rotate(-6deg) scale(1.08); } to { transform: rotate(6deg) scale(1.08); } }
+
+.task-list li span.title { cursor: pointer; }
+.task-list li span.title:hover { text-decoration: underline; }
+.chip {
+    display: inline-block;
+    font-size: .7rem;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: #334155;
+    color: var(--text);
+    white-space: nowrap;
+}
+.chip.overdue { background: #7f1d1d; }
+
+/* ---------- WWF-style trading card ---------- */
+.card-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; perspective: 1200px; }
+
+.tcard {
+    width: 320px;
+    height: 480px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .6s cubic-bezier(.4, .2, .2, 1);
+    animation: deal .45s ease-out;
+}
+.tcard.flipped { transform: rotateY(180deg); }
+@keyframes deal { from { transform: translateY(40px) rotate(-8deg) scale(.8); opacity: 0; } }
+
+.tcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 18px;
+    padding: 12px;
+    /* Foil-like border with the Hot Wheels orange/flame palette. */
+    background:
+        linear-gradient(#0b1220, #0b1220) padding-box,
+        linear-gradient(135deg, #ff6a00, #facc15, #ef4444, #ff6a00) border-box;
+    border: 8px solid transparent;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .6);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text);
+}
+.tcard-front { cursor: pointer; }
+.tcard-back { transform: rotateY(180deg); }
+
+.tc-top { display: flex; justify-content: space-between; align-items: center; }
+.tc-square {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b);
+    color: #451a03;
+    font-weight: 900;
+    font-size: 1rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+.tc-status {
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #334155;
+}
+.tc-status.done { background: #15803d; }
+.tc-status.overdue { background: #b91c1c; }
+
+.tc-image {
+    height: 170px;
+    border-radius: 10px;
+    background: #1e293b center / cover no-repeat;
+    border: 3px solid #facc15;
+    box-shadow: inset 0 -30px 40px rgba(0, 0, 0, .35);
+}
+.tc-name {
+    margin: -22px 10px 0;
+    padding: 6px 10px;
+    text-align: center;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    background: linear-gradient(90deg, #b91c1c, #ef4444, #b91c1c);
+    border: 2px solid #facc15;
+    border-radius: 6px;
+    transform: skewX(-8deg);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    position: relative;
+}
+.tc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tc-stats div {
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 6px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+}
+.tc-stats span { font-size: .62rem; font-weight: 700; text-transform: uppercase; color: #b45309; }
+.tc-stats b { font-size: .9rem; }
+.tc-desc {
+    flex: 1;
+    font-size: .85rem;
+    line-height: 1.35;
+    background: #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+.tc-desc.empty { color: var(--muted); font-style: italic; }
+.tc-hint { font-size: .7rem; color: var(--muted); text-align: center; }
+
+.tcard-back h3 { text-align: center; color: #facc15; font-style: italic; text-transform: uppercase; }
+.tcard-back label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; font-weight: 700; color: #fcd34d; }
+.tcard-back label.grow { flex: 1; }
+.tcard-back label.grow textarea { flex: 1; }
+.tc-row label { flex: 1; }
+.tcard-back input,
+.tcard-back textarea {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+    resize: none;
+    color-scheme: dark;
+}
+.tc-row { display: flex; gap: 8px; }
+.tc-row button { flex: 1; padding: 10px; background: #475569; color: var(--text); }
+.tc-row button.primary { background: var(--accent); color: #052e16; font-weight: 700; }
+
+.card-actions { display: flex; gap: 8px; }
+.card-actions button { padding: 10px 14px; background: #334155; color: var(--text); font-weight: 600; }
+.card-actions button:hover { filter: brightness(1.2); }
+.card-actions #tcToggleDone { background: var(--accent); color: #052e16; }
+
+/* ---------- Alert toasts ---------- */
+.toasts {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 12;
+}
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #1e293b;
+    border: 2px solid #ff6a00;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    animation: toast-in .35s cubic-bezier(.34, 1.56, .64, 1);
+    max-width: 340px;
+    font-size: .9rem;
+}
+.toast > div { flex: 1; }
+.toast button { padding: 6px 10px; background: var(--accent); color: #052e16; font-weight: 700; }
+.toast button.ghost { background: transparent; color: var(--muted); }
+@keyframes toast-in { from { transform: translateX(120%); } }
