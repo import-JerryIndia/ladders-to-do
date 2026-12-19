@@ -3,7 +3,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { test: base, expect } = require('@playwright/test');
 
-const APP_URL = pathToFileURL(path.resolve(__dirname, '..', 'index.htm')).href;
+const APP_URL = pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href;
 const STORAGE_KEY = 'ladderTodo.v1';
 const TOUR_KEY = 'ladderTodo.tourSeen';
 const LADDERS = [[4, 14], [9, 31], [21, 42], [28, 84], [36, 44], [51, 67], [71, 91], [80, 99]];

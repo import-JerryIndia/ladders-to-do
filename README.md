@@ -4,13 +4,13 @@ A daily to-do list played as a Hot Wheels snakes & ladders race. Add tasks, and 
 
 ## Run it
 
-No build or server needed: open `index.htm` in a browser. Data is saved in the browser (`localStorage`) and stays in sync across open tabs.
+Play online at [Ladder To-Do](https://import-jerryindia.github.io/ladders-to-do/) or open `index.html` in a browser; no build or server is needed. Data is saved in the browser (`localStorage`) and stays in sync across open tabs. The hosted and local versions have separate storage.
 
 First-time visitors get a skippable **Show us around** tour; replay it any time with the ❔ button.
 
 ## Files
 
-Scripts are plain `<script>` files (not ES modules) so the page works from `file://`. They share one global scope and load in the order listed in `index.htm`.
+Scripts are plain `<script>` files (not ES modules) so the page works from `file://`. They share one global scope and load in the order listed in `index.html`.
 
 | File           | What it does                                           |
 | -------------- | ------------------------------------------------------ |
@@ -32,7 +32,7 @@ Scripts are plain `<script>` files (not ES modules) so the page works from `file
 
 ## Tests
 
-End-to-end tests use [Playwright](https://playwright.dev) and open `index.htm` from disk, just like a user would. Car photos are stubbed so the tests run offline. Everything test-related lives in `tests/` (its own `package.json`, config, `helpers.js` and `specs/`), so the app itself has no dependencies.
+End-to-end tests use [Playwright](https://playwright.dev) and open `index.html` from disk, just like a user would. Car photos are stubbed so the tests run offline. Everything test-related lives in `tests/` (its own `package.json`, config, `helpers.js` and `specs/`), so the app itself has no dependencies.
 
 ```sh
 cd tests

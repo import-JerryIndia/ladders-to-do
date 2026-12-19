@@ -1,7 +1,7 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
-// Tests open index.htm straight from disk (file://), exactly how the app is meant to be used:
+// Tests open index.html straight from disk (file://), exactly how the app is meant to be used:
 // no server is involved.
 module.exports = defineConfig({
     testDir: './specs',
