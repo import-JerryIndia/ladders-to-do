@@ -28,8 +28,8 @@
     transition: left .35s ease, top .35s ease;
 }
 .tour-tip h3 { font-size: 1.05rem; color: #facc15; }
-.tour-tip p { font-size: .9rem; line-height: 1.45; color: var(--text); white-space: pre-line; }
-.tour-count { font-size: .72rem; color: var(--muted); font-weight: 700; letter-spacing: .06em; }
+.tour-tip p { font-size: var(--text-sm); line-height: 1.45; color: var(--text); white-space: pre-line; }
+.tour-count { font-size: var(--text-xs); color: var(--muted); font-weight: 700; letter-spacing: .06em; }
 
 .tour-nav { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .tour-nav .spacer { flex: 1; }

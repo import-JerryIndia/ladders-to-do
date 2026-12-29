@@ -15,14 +15,14 @@
 .cell.ringing { animation: ring .12s linear 30 alternate; }
 @keyframes ring { from { transform: rotate(-6deg) scale(1.08); } to { transform: rotate(6deg) scale(1.08); } }
 
-.task-list li span.title { cursor: pointer; }
-.task-list li span.title:hover { text-decoration: underline; }
+.task-list li .title { cursor: pointer; }
+.task-list li .title:hover { text-decoration: underline; }
 .chip {
     display: inline-block;
-    font-size: .7rem;
+    font-size: var(--text-xs);
     padding: 1px 6px;
     border-radius: 99px;
-    background: #334155;
+    background: var(--cell);
     color: var(--text);
     white-space: nowrap;
 }
@@ -32,8 +32,8 @@
 .card-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; perspective: 1200px; }
 
 .tcard {
-    width: 320px;
-    height: 480px;
+    width: min(320px, calc(100vw - 32px));
+    height: min(480px, calc(100dvh - 120px));
     position: relative;
     transform-style: preserve-3d;
     transition: transform .6s cubic-bezier(.4, .2, .2, 1);
@@ -58,6 +58,7 @@
     flex-direction: column;
     gap: 8px;
     color: var(--text);
+    overflow-y: auto;
 }
 .tcard-front { cursor: pointer; }
 .tcard-back { transform: rotateY(180deg); }
@@ -182,7 +183,7 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
     animation: toast-in .35s cubic-bezier(.34, 1.56, .64, 1);
     max-width: 340px;
-    font-size: .9rem;
+    font-size: var(--text-sm);
 }
 .toast > div { flex: 1; }
 .toast button { padding: 6px 10px; background: var(--accent); color: #052e16; font-weight: 700; }

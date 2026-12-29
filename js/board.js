@@ -101,12 +101,17 @@ function addTask(title) {
         alert('No free squares left ahead of you on the board!');
         return;
     }
-    state.tasks.push({
+    const hadPendingTasks = state.tasks.some((t) => !t.done);
+    const task = {
         id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()),
         title,
         done: false,
         cell: chooseCell(open),
-    });
+    };
+    state.tasks.push(task);
+    if (!state.raceStartedAt && state.tasks.length === 1) state.raceStartedAt = Date.now();
+    if (!hadPendingTasks && !state.idleReminded) state.idleSince = Date.now();
+    if (state.listOrder) state.listOrder.push(task.id);
     state.rewardShown = false;
     normalize();
     fillArt();
@@ -115,14 +120,47 @@ function addTask(title) {
 
 function deleteTask(id) {
     state.tasks = state.tasks.filter((t) => t.id !== id);
+    if (state.listOrder) state.listOrder = state.listOrder.filter((taskId) => taskId !== id);
     normalize();
     commit();
+}
+
+function tasksInListOrder() {
+    const tasksById = new Map(state.tasks.map((task) => [task.id, task]));
+    const ordered = [];
+    for (const id of state.listOrder || []) {
+        const task = tasksById.get(id);
+        if (task) {
+            ordered.push(task);
+            tasksById.delete(id);
+        }
+    }
+    return [...ordered, ...tasksById.values()];
+}
+
+function reorderTask(id, targetId, after) {
+    const ordered = tasksInListOrder();
+    const ids = ordered.filter((task) => !task.done).map((task) => task.id);
+    const source = ids.indexOf(id);
+    if (source < 0 || !ids.includes(targetId) || id === targetId) return;
+    ids.splice(source, 1);
+    ids.splice(ids.indexOf(targetId) + (after ? 1 : 0), 0, id);
+    let pendingIndex = 0;
+    state.listOrder = ordered.map((task) => task.done ? task.id : ids[pendingIndex++]);
+    save();
+    renderList();
 }
 
 function toggleTask(id) {
     const task = state.tasks.find((t) => t.id === id);
     task.done = !task.done;
-    if (!task.done) state.rewardShown = false;
+    if (task.done) {
+        state.lastCompletedAt = Date.now();
+        state.idleSince = state.lastCompletedAt;
+        state.idleReminded = false;
+    } else {
+        state.rewardShown = false;
+    }
     normalize();
     commit();
 }
@@ -154,7 +192,17 @@ function shuffleRemaining() {
 
 function newDay() {
     if (state.tasks.length && !confirm('Start a fresh day? All tasks will be cleared.')) return;
-    state = { date: todayKey(), tasks: [], reward: state.reward, rewardShown: false, art: {}, muted: state.muted };
+    if (state.tasks.length) {
+        const previous = state.streakDays?.[state.date]?.cleared;
+        const cleared = previous === 'incomplete' || !allDone() ? 'incomplete' : 'complete';
+        state.streakDays ||= {};
+        state.streakDays[state.date] = { complete: cleared === 'complete', cleared };
+    }
+    state = {
+        date: todayKey(), tasks: [], reward: state.reward, rewardShown: false, art: {},
+        muted: state.muted, idleReminderEnabled: state.idleReminderEnabled,
+        streakDays: state.streakDays,
+    };
     tokenAt = null; // jump straight back to START, no snake
     fillArt();
     commit();
