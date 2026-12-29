@@ -10,6 +10,16 @@ Play online at [Ladder To-Do](https://import-jerryindia.github.io/ladders-to-do/
 
 First-time visitors get a skippable **Show us around** tour; replay it any time with the ❔ button.
 
+## Screenshots
+
+### Game board
+
+![Ladder To-Do game board with tasks, progress, and ladders](docs/screenshots/board.png)
+
+### Task card
+
+![Task card with its car image, schedule, square, and description](docs/screenshots/task-card.png)
+
 ## Files
 
 Scripts are plain `<script>` files (not ES modules) so the page works from `file://`. They share one global scope and load in the order listed in `index.html`.
