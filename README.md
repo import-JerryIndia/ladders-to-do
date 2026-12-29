@@ -2,6 +2,8 @@
 
 A daily to-do list played as a Hot Wheels snakes & ladders race. Add tasks, and each one lands on a random square of a 1–100 board. Finishing a task drives your car to the next task's square, ladders send you up, and unticking a task sends a snake to slide you back. Finish everything to reach 🏁 100 and claim your reward.
 
+Tasks are split into **To do** and **Completed** sections; drag pending tasks to reorder them. The board tracks your race time and completion streak, and an optional idle reminder honks after 30 minutes without progress.
+
 ## Run it
 
 Play online at [Ladder To-Do](https://import-jerryindia.github.io/ladders-to-do/) or open `index.html` in a browser; no build or server is needed. Data is saved in the browser (`localStorage`) and stays in sync across open tabs. The hosted and local versions have separate storage.
@@ -12,18 +14,19 @@ First-time visitors get a skippable **Show us around** tour; replay it any time 
 
 Scripts are plain `<script>` files (not ES modules) so the page works from `file://`. They share one global scope and load in the order listed in `index.html`.
 
-| File           | What it does                                           |
-| -------------- | ------------------------------------------------------ |
-| `js/state.js`  | DOM handles, dates, load/save, cross-tab sync          |
+| File           | What it does                                                      |
+| -------------- | ----------------------------------------------------------------- |
+| `js/state.js`  | DOM handles, dates, streaks, load/save, cross-tab sync            |
 | `js/art.js`    | Hot Wheels photos (Wikimedia Commons) for task squares |
 | `js/board.js`  | Board model, ladder placement rules, task actions      |
-| `js/render.js` | Sidebar list, the board, ladders, progress bar         |
+| `js/render.js` | Grouped task lists, the board, ladders, progress bar   |
 | `js/car.js`    | Car steering, engine rumble, exhaust, driving routes   |
 | `js/snakes.js` | Snake animation when going backwards                   |
 | `js/reward.js` | Reward modal and confetti                              |
 | `js/card.js`   | WWF-style task card (view / edit)                      |
 | `js/sound.js`  | Synthesized honk, engine and effects; mute toggle      |
 | `js/alerts.js` | Timed honk alerts                                      |
+| `js/race.js`   | Race status and optional idle reminder                 |
 | `js/tour.js`   | First-time "Show us around" tour                       |
 | `js/main.js`   | Event wiring and start-up (loaded last)                |
 | `css/*.css`    | Styles: `base`, `board`, `card`, `tour`                |

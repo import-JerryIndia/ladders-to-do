@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ladder To-Do</title>
+    <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <!-- Inter loads without blocking render; offline or blocked, the system font stack in --font-ui is used. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/board.css" />
     <link rel="stylesheet" href="css/card.css" />
@@ -26,10 +37,54 @@
         <button type="submit" title="Add task">+</button>
       </form>
 
-      <ul id="taskList" class="task-list"></ul>
-      <p id="emptyHint" class="hint">
-        No tasks yet. Add a few to build today's ladder.
-      </p>
+      <div id="taskList" class="task-groups">
+        <div class="job-sheet-header">
+          <div>
+            <span class="job-sheet-kicker">Garage / daily service</span>
+            <h2 class="job-sheet-title">Job sheet</h2>
+          </div>
+          <span class="job-sheet-mark" aria-hidden="true">🔧</span>
+        </div>
+        <section id="pendingSection" class="task-section pending-section">
+          <h3 class="section-heading">
+            <button
+              id="pendingToggle"
+              class="section-toggle"
+              type="button"
+              aria-controls="pendingBody"
+              aria-expanded="true"
+            >
+              <span class="section-chevron" aria-hidden="true"></span>
+              <span>To do</span>
+              <span id="pendingCount" class="task-count" aria-live="polite"></span>
+            </button>
+          </h3>
+          <div id="pendingBody" class="section-body">
+            <ul id="pendingTaskList" class="task-list dropzone"></ul>
+            <p id="emptyHint" class="hint">
+              No tasks yet. Add a few to build today's ladder.
+            </p>
+          </div>
+        </section>
+        <section id="completedSection" class="task-section completed-section">
+          <h3 class="section-heading">
+            <button
+              id="completedToggle"
+              class="section-toggle"
+              type="button"
+              aria-controls="completedBody"
+              aria-expanded="true"
+            >
+              <span class="section-chevron" aria-hidden="true"></span>
+              <span>Completed</span>
+              <span id="completedCount" class="task-count" aria-live="polite"></span>
+            </button>
+          </h3>
+          <div id="completedBody" class="section-body">
+            <ul id="completedTaskList" class="task-list"></ul>
+          </div>
+        </section>
+      </div>
 
       <label class="reward-label" for="rewardInput">🎁 Today's reward</label>
       <input
@@ -42,7 +97,7 @@
       <div class="actions">
         <button id="shuffleBtn" type="button">🎲 Shuffle board</button>
         <button id="artBtn" type="button">🏎️ New cars</button>
-        <button id="resetBtn" type="button" class="danger">↺ New day</button>
+        <button id="resetBtn" type="button" class="ghost-danger">↺ New day</button>
       </div>
       <p class="credit">
         Car photos:
@@ -69,7 +124,16 @@
       <header class="game-header">
         <div class="progress">
           <span id="progressText">0 / 0 steps</span>
-          <div class="bar"><div id="progressFill" class="fill"></div></div>
+          <div
+            id="progressBar"
+            class="bar"
+            role="progressbar"
+            aria-label="Task completion"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-valuetext="0 of 0 tasks completed"
+          ><div id="progressFill" class="fill"></div></div>
           <button id="soundBtn" class="sound-btn" type="button">🔊</button>
           <button
             id="tourBtn"
@@ -80,6 +144,20 @@
             ❔
           </button>
         </div>
+        <div class="race-status">
+          <div class="race-times">
+            <span id="raceTime">🏁 Race not started</span>
+            <span id="lastCompleted">No tasks completed yet</span>
+          </div>
+          <label class="idle-reminder">
+            <input id="idleReminder" type="checkbox" />
+            Honk after 30 min idle
+          </label>
+        </div>
+        <details class="streak">
+          <summary>🔥 Streak: <strong id="streakCount" aria-live="polite">0 days</strong> <span>How it works</span></summary>
+          <p>Finish every task to earn a day. Adding or reopening a task removes today's credit until it is finished. Days with no tasks are skipped; a day ending with unfinished work breaks the streak. Dates follow your device's local time. New day preserves cleared work: if you clear unfinished tasks, the day remains incomplete.</p>
+        </details>
       </header>
 
       <section id="boardWrap" class="board-wrap">
@@ -200,6 +278,7 @@
     <script src="js/card.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/alerts.js"></script>
+    <script src="js/race.js"></script>
     <script src="js/tour.js"></script>
     <script src="js/main.js"></script>
   </body>

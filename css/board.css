@@ -3,8 +3,8 @@
 .board-wrap {
     position: relative;
     /* Keep the whole 10x10 board visible without scrolling. */
-    width: min(100%, calc(100vh - 100px));
-    min-width: 480px;
+    width: min(100%, calc(100vh - 160px));
+    min-width: 0;
     margin: 0 auto;
 }
 
@@ -156,4 +156,11 @@
 @media (prefers-reduced-motion: reduce) {
     .token .car-body,
     .token.driving .car-body { animation: none; }
+}
+
+@media (max-width: 480px) {
+    .board { gap: 2px; padding: 4px; border-width: 2px; border-radius: 10px; }
+    .cell { padding: 2px; border-radius: 4px; }
+    .cell .num { font-size: clamp(.5rem, 2.4vw, .68rem); }
+    .cell .label { font-size: clamp(.45rem, 2vw, .6rem); }
 }

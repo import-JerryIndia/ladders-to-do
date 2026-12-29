@@ -13,6 +13,7 @@ els.form.addEventListener("submit", (e) => {
   e.preventDefault();
   const title = els.input.value.trim();
   if (!title) return;
+  pendingExpanded = true; // show the new task even if To do was collapsed
   addTask(title);
   els.input.value = "";
   els.input.focus();
@@ -28,6 +29,22 @@ els.reward.addEventListener("input", () => {
 els.shuffle.addEventListener("click", shuffleRemaining);
 els.reroll.addEventListener("click", rerollArt);
 els.reset.addEventListener("click", newDay);
+els.idleReminder.addEventListener("change", () => {
+  state.idleReminderEnabled = els.idleReminder.checked;
+  if (state.idleReminderEnabled) {
+    if (!state.idleReminded) state.idleSince = Date.now();
+    getAudio().resume().catch((err) => console.warn("Could not enable reminder audio:", err));
+  }
+  save();
+});
+els.pendingToggle.addEventListener("click", () => {
+  pendingExpanded = !pendingExpanded;
+  renderList();
+});
+els.completedToggle.addEventListener("click", () => {
+  completedExpanded = !completedExpanded;
+  renderList();
+});
 els.closeModal.addEventListener("click", () =>
   els.modal.classList.add("hidden"),
 );
@@ -49,11 +66,15 @@ els.soundBtn.addEventListener("click", () => {
 });
 // Animation frames pause in background tabs, so silence the engine directly when hidden.
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshCalendarDay();
   if (document.hidden && engine) {
     engine.out.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     engineMode = "off";
   }
 });
+// Refresh before interaction as well as on the timer, which browsers may throttle.
+document.addEventListener("pointerdown", refreshCalendarDay, true);
+document.addEventListener("keydown", refreshCalendarDay, true);
 els.tcToggleDone.addEventListener("click", () => {
   const id = cardTaskId;
   closeCard();
@@ -79,11 +100,7 @@ window.addEventListener("resize", () => {
   if (tokenAt !== null) placeToken(tokenAt, 0);
 });
 
-els.today.textContent = new Date().toLocaleDateString(undefined, {
-  weekday: "long",
-  month: "short",
-  day: "numeric",
-});
+renderToday();
 els.reward.value = state.reward;
 renderSoundBtn();
 repairBoard();
@@ -96,6 +113,11 @@ $("tourBtn").addEventListener("click", startTour);
 // First visit: show the tour once the board has rendered.
 if (!localStorage.getItem(TOUR_KEY)) setTimeout(startTour, 600);
 setInterval(() => {
+  refreshCalendarDay();
+  renderRaceStatus();
+}, 1000);
+setInterval(() => {
   checkAlerts();
-  renderList(); // keeps overdue markers fresh
+  checkIdleReminder();
+  if (!els.list.querySelector(".dragging")) renderList(); // keeps overdue markers fresh
 }, 15 * 1000);
